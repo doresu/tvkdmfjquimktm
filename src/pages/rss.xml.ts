@@ -33,7 +33,7 @@ export async function GET(context: APIContext) {
 	const feed: RSSFeedItem[] = [];
 
 	for (const post of posts) {
-		const cleanedBody = stripInvalidXmlChars(post.body);
+		const cleanedBody = stripInvalidXmlChars(post.body ?? "");
 
 		const htmlString = markdownParser.render(cleanedBody);
 
@@ -47,15 +47,19 @@ export async function GET(context: APIContext) {
 			if (src.startsWith("./") || src.startsWith("../")) {
 				let importPath: string | null = null;
 
+				const entryDir = post.filePath
+					? path.dirname(post.filePath.replace(/^src\/content\/posts\//, ""))
+					: path.dirname(post.id);
+
 				if (src.startsWith("./")) {
 					// 获取文章所在的目录
-					const postDir = path.dirname(post.id);
+					const postDir = entryDir;
 					const prefixRemoved = src.slice(2);
 					// 构建正确的路径：/src/content/posts/{postDir}/{imageName}
 					importPath = `/src/content/posts/${postDir}/${prefixRemoved}`;
 				} else {
 					// 处理 ../image.jpg 的情况
-					const postDir = path.dirname(post.id);
+					const postDir = entryDir;
 					const cleaned = src.replace(/^\.\.\//, "");
 					// 向上一级目录
 					const parentDir = path.dirname(postDir);
@@ -101,7 +105,7 @@ export async function GET(context: APIContext) {
 			title: stripInvalidXmlChars(post.data.title),
 			description: stripInvalidXmlChars(post.data.description || ""),
 			pubDate: post.data.published,
-			link: url(`/posts/${post.slug}/`),
+			link: url(`/posts/${post.id}/`),
 			content: sanitizeHtml(finalContent, {
 				allowedTags: sanitizeHtml.defaults.allowedTags.concat(["img"]),
 				allowedAttributes: {

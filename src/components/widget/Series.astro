@@ -33,7 +33,7 @@ const isCollapsed = sortedSeriesPosts.length > COLLAPSE_THRESHOLD;
   <div id="series-posts" class:list={["space-y-2", 
     {"overflow-hidden max-h-60": isCollapsed, "max-h-[10000px]": !isCollapsed}]}>
     {sortedSeriesPosts.map((post) => (
-      <a href={getPostUrlBySlug(post.slug)} 
+      <a href={getPostUrlBySlug(post.id)} 
          class="block p-2 rounded hover:bg-[var(--btn-plain-bg-hover)] truncate">
         <div class="text-sm font-medium text-neutral-800 dark:text-neutral-200 truncate">
           {post.data.title}

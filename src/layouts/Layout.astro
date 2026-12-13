@@ -2,6 +2,10 @@
 import "@fontsource/roboto/400.css";
 import "@fontsource/roboto/500.css";
 import "@fontsource/roboto/700.css";
+import "../styles/variables.styl";
+import "../styles/main.css";
+import "../styles/transition.css";
+import "../styles/scrollbar.css";
 
 import ConfigCarrier from "@components/ConfigCarrier.astro";
 import { profileConfig, siteConfig } from "@/config";
@@ -19,7 +23,6 @@ import {
 import { defaultFavicons } from "../constants/icon";
 import type { Favicon } from "../types/config";
 import { pathsEqual, url } from "../utils/url-utils";
-import "katex/dist/katex.css";
 
 interface Props {
 	title?: string;
@@ -68,35 +71,8 @@ const bannerOffset =
 	  data-overlayscrollbars-initialize
 >
 	<head>
-		<!-- Microsoft Clarity -->
-		<script type="text/partytown">
-			(function(c,l,a,r,i,t,y){
-				c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
-				t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
-				y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
-			})(window, document, "clarity", "script", "tajp0d55h4");
-		</script>
-		
-		<!-- Google Analytics -->
-		<script type="text/partytown" src="https://www.googletagmanager.com/gtag/js?id=G-D8YKHXY480"></script>
-		<script type="text/partytown">
-			// Google Analytics setup
-			// biome-ignore lint/suspicious/noExplicitAny: Google Analytics requires any type
-			const dataLayer: any[] = (window as any).dataLayer || [];
-			(window as any).dataLayer = dataLayer;
-			
-			// biome-ignore lint/suspicious/noExplicitAny: Google Analytics requires any type
-			function gtag(...args: any[]) {
-				(window as any).dataLayer = (window as any).dataLayer || [];
-				(window as any).dataLayer.push(args);
-			}
-			
-			gtag('js', new Date());
-			gtag('config', 'G-D8YKHXY480');
-		</script>
-		
-		<!-- Umami -->
-		<script type="text/partytown" src="https://cloud.umami.is/script.js" data-website-id="a1a1f897-326f-4e68-a6f0-54e9dc361522"></script>
+		<!-- Umami Analytics (lightweight, deferred, cookie-free) -->
+		<script is:inline defer src="https://cloud.umami.is/script.js" data-website-id="a1a1f897-326f-4e68-a6f0-54e9dc361522"></script>
 		
 		<title>{pageTitle}</title>
 
@@ -183,34 +159,33 @@ const bannerOffset =
 	'banner-height-home': `${BANNER_HEIGHT_HOME}vh`,
 	'banner-height': `${BANNER_HEIGHT}vh`,
 }}>
-@tailwind components;
+@reference "../styles/main.css";
 @layer components {
 	.enable-banner.is-home #banner-wrapper {
-		@apply h-[var(--banner-height-home)] translate-y-[var(--banner-height-extend)]
+		@apply h-[var(--banner-height-home)] translate-y-[var(--banner-height-extend)];
 	}
 	.enable-banner #banner-wrapper {
-		@apply h-[var(--banner-height-home)]
+		@apply h-[var(--banner-height-home)];
 	}
 
 	.enable-banner.is-home #banner {
-		@apply h-[var(--banner-height-home)] translate-y-0
+		@apply h-[var(--banner-height-home)] translate-y-0;
 	}
 	.enable-banner #banner {
-		@apply h-[var(--banner-height-home)] translate-y-[var(--bannerOffset)]
+		@apply h-[var(--banner-height-home)] translate-y-[var(--bannerOffset)];
 	}
 	.enable-banner.is-home #main-grid {
 		@apply translate-y-[var(--banner-height-extend)];
 	}
 	.enable-banner #top-row {
-		@apply h-[calc(var(--banner-height-home)_-_4.5rem)] transition-all duration-300
+		@apply h-[calc(var(--banner-height-home)_-_4.5rem)] transition-all duration-300;
 	}
 	.enable-banner.is-home #sidebar-sticky {
-		@apply top-[calc(1rem_-_var(--banner-height-extend))]
+		@apply top-[calc(1rem_-_var(--banner-height-extend))];
 	}
 	.navbar-hidden {
-		@apply opacity-0 -translate-y-16
+		@apply opacity-0 -translate-y-16;
 	}
-	
 }
 </style>
 
@@ -270,27 +245,22 @@ function initImageLoading() {
         if (!img || !loadingBar) return;
         
         // 检查图片是否已经加载完成（从缓存）
-        if ((img as HTMLImageElement).complete && (img as HTMLImageElement).naturalHeight !== 0) {
+        const imgEl = img as HTMLImageElement;
+        if (imgEl.complete && imgEl.naturalHeight !== 0) {
             img.classList.add('loaded');
             loadingBar.classList.add('hide');
             return;
         }
         
-        // 创建新的 Image 对象来检测加载
-        const tempImg = new Image();
-        tempImg.src = (img as HTMLImageElement).src;
-        
-        tempImg.onload = () => {
+        const onFinish = () => {
             img.classList.add('loaded');
             setTimeout(() => {
                 loadingBar.classList.add('hide');
-            }, 300);
+            }, 250);
         };
-        
-        tempImg.onerror = () => {
-            img.classList.add('loaded');
-            loadingBar.classList.add('hide');
-        };
+
+        imgEl.addEventListener('load', onFinish, { once: true });
+        imgEl.addEventListener('error', onFinish, { once: true });
     });
 }
 
@@ -530,3 +500,4 @@ if (window.swup) {
 } else {
 	document.addEventListener('swup:enable', initializeSite);
 }
+</script>

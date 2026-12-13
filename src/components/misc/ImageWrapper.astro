@@ -1,5 +1,9 @@
 ---
 import path from "node:path";
+import type { ImageMetadata } from "astro";
+import { Image } from "astro:assets";
+import { siteConfig } from "../../config";
+import { url } from "../../utils/url-utils";
 
 interface Props {
 	id?: string;
@@ -8,12 +12,10 @@ interface Props {
 	alt?: string;
 	position?: string;
 	basePath?: string;
-	fetchpriority?: "high" | "low" | "auto"; // 添加 fetchpriority 属性支持
+	fetchpriority?: "high" | "low" | "auto";
+	widths?: number[];
+	sizes?: string;
 }
-
-import { Image } from "astro:assets";
-import { siteConfig } from "../../config";
-import { url } from "../../utils/url-utils";
 
 const {
 	id,
@@ -22,6 +24,8 @@ const {
 	position = "center",
 	basePath = "/",
 	fetchpriority,
+	widths,
+	sizes,
 } = Astro.props;
 const className = Astro.props.class;
 
@@ -33,15 +37,15 @@ const isLocal = !(
 );
 const isPublic = src.startsWith("/");
 
-// TODO temporary workaround for images dynamic import
-// https://github.com/withastro/astro/issues/3373
-// biome-ignore lint/suspicious/noImplicitAnyLet: <check later>
-let img;
+let img: ImageMetadata | undefined;
 if (isLocal) {
-	const files = import.meta.glob<ImageMetadata>("../../**", {
-		import: "default",
-	});
-	let normalizedPath = path
+	const files = import.meta.glob<ImageMetadata>(
+		"../../**/*.{jpeg,jpg,png,gif,webp,avif}",
+		{
+			import: "default",
+		},
+	);
+	const normalizedPath = path
 		.normalize(path.join("../../", basePath, src))
 		.replace(/\\/g, "/");
 	const file = files[normalizedPath];
@@ -49,12 +53,13 @@ if (isLocal) {
 		console.error(
 			`\n[ERROR] Image file not found: ${normalizedPath.replace("../../", "src/")}`,
 		);
+	} else {
+		img = await file();
 	}
-	img = await file();
 }
 
 const isEager = fetchpriority === "high";
-const imageClass = `w-full h-full object-cover image-content ${isEager ? 'loaded' : ''}`;
+const imageClass = `w-full h-full object-cover image-content ${isEager ? "loaded" : ""}`;
 const imageStyle = `object-position: ${position}`;
 ---
 <div id={id} class:list={[className, 'overflow-hidden relative image-wrapper']} style={`--theme-hue: ${siteConfig.themeColor.hue}`} data-image-wrapper={!isEager ? '' : undefined}>
@@ -66,8 +71,35 @@ const imageStyle = `object-position: ${position}`;
     
     <!-- 图片内容 -->
     <div class="transition absolute inset-0 dark:bg-black/10 bg-opacity-50 pointer-events-none"></div>
-    {isLocal && img && <Image src={img} alt={alt || ""} class={imageClass} style={imageStyle} loading={isEager ? "eager" : "lazy"} fetchpriority={fetchpriority} data-image-element />}
-    {!isLocal && <img src={isPublic ? url(src) : src} alt={alt || ""} class={imageClass} style={imageStyle} loading={isEager ? "eager" : "lazy"} fetchpriority={fetchpriority} data-image-element />}
+    {isLocal && img && (
+        <Image
+            src={img}
+            alt={alt || ""}
+            class={imageClass}
+            style={imageStyle}
+            loading={isEager ? "eager" : "lazy"}
+            decoding={isEager ? "sync" : "async"}
+            fetchpriority={fetchpriority}
+            format="webp"
+            quality={82}
+            width={widths ? widths[widths.length - 1] : undefined}
+            widths={widths}
+            sizes={sizes}
+            data-image-element
+        />
+    )}
+    {!isLocal && (
+        <img
+            src={isPublic ? url(src) : src}
+            alt={alt || ""}
+            class={imageClass}
+            style={imageStyle}
+            loading={isEager ? "eager" : "lazy"}
+            decoding={isEager ? "sync" : "async"}
+            fetchpriority={fetchpriority}
+            data-image-element
+        />
+    )}
 </div>
 
 <style>
@@ -121,6 +153,6 @@ const imageStyle = `object-position: ${position}`;
     }
     
     .image-wrapper:hover .image-content.loaded {
-        transform: scale(1.05);
+        transform: scale(1.03);
     }
 </style>
