@@ -1,13 +1,11 @@
 ---
-// 导入所需模块和组件
 import { type CollectionEntry, render } from "astro:content";
 import path from "node:path";
 import { Icon } from "astro-icon/components";
-import { getDir } from "../utils/url-utils";
+import { formatDateToYYYYMMDD } from "../utils/date-utils";
+import { getCategoryUrl, getDir, getTagUrl } from "../utils/url-utils";
 import ImageWrapper from "./misc/ImageWrapper.astro";
-import PostMetadata from "./PostMeta.astro";
 
-// 定义组件属性接口
 interface Props {
 	class?: string;
 	entry: CollectionEntry<"posts">;
@@ -22,157 +20,146 @@ interface Props {
 	draft: boolean;
 	style: string;
 	pinned?: boolean;
+	featured?: boolean;
 }
 
-// 解构组件属性
 const {
 	entry,
 	title,
 	url,
 	published,
-	updated,
 	tags,
 	category,
 	image,
 	description,
 	style,
 	pinned,
+	featured = false,
 } = Astro.props;
 const className = Astro.props.class;
 
-// 检查是否有封面图片
-const hasCover = image !== undefined && image !== null && image !== "";
-
-// 封面图片宽度（CSS变量）
-const coverWidth = "28%";
-
-// 获取文章渲染后的额外元数据
+const hasCover = Boolean(image && image.trim() !== "");
 const { remarkPluginFrontmatter } = await render(entry);
 const entryDir = entry.filePath
 	? path.dirname(entry.filePath.replace(/^src\/content\/posts\//, ""))
 	: getDir(entry.id);
+const excerptText = description || remarkPluginFrontmatter.excerpt || "";
 ---
 
-<!-- 文章卡片容器 -->
-<div 
+<article
   class:list={[
-    "card-base flex flex-col-reverse md:flex-col w-full rounded-[var(--radius-large)] overflow-hidden relative hover:-translate-y-0.5 hover:shadow-[0_6px_24px_rgba(0,0,0,0.06)] dark:hover:shadow-[0_6px_24px_rgba(0,0,0,0.28)] transition-all duration-300", 
-    className
-  ]} 
+    "card-base group flex flex-col justify-between overflow-hidden relative hover:-translate-y-0.5 hover:border-[var(--primary)]/35 hover:shadow-[0_8px_28px_rgba(0,0,0,0.06)] dark:hover:shadow-[0_8px_28px_rgba(0,0,0,0.3)] transition-all duration-300",
+    featured && hasCover ? "md:flex-row" : "",
+    className,
+  ]}
   style={style}
 >
-  <!-- 内容区域 -->
-  <div 
-    class:list={[
-      "pl-6 md:pl-9 pr-6 md:pr-8 pt-6 md:pt-7 pb-6 relative", 
-      {
-        "w-full": !hasCover,
-        "w-full md:w-[calc(100%_-_var(--coverWidth)_-_12px)] md:pr-2": hasCover
-      }
-    ]}
-  >
-    {pinned && <div class="absolute top-2 left-2 text-[var(--primary)]">
-        <Icon name="mdi:pin" class="w-5 h-5" />
-    </div>}
-    <a 
-      href={url}
-      data-astro-prefetch="viewport"
-      class="transition group w-full block font-bold mb-3 text-3xl text-90
-        hover:text-[var(--primary)] dark:hover:text-[var(--primary)]
-        active:text-[var(--title-active)] dark:active:text-[var(--title-active)]
-        before:w-1 before:h-5 before:rounded-md before:bg-[var(--primary)]
-        before:absolute before:top-[35px] before:left-[18px] before:hidden md:before:block"
-    >
-      {title}
-      <!-- 移动端箭头图标 -->
-      <Icon 
-        class="inline text-[2rem] text-[var(--primary)] md:hidden translate-y-0.5 absolute" 
-        name="material-symbols:chevron-right-rounded" 
-      ></Icon>
-      <!-- 桌面端悬停箭头图标 -->
-      <Icon 
-        class="text-[var(--primary)] text-[2rem] transition hidden md:inline absolute translate-y-0.5 opacity-0 group-hover:opacity-100 -translate-x-1 group-hover:translate-x-0" 
-        name="material-symbols:chevron-right-rounded"
-      ></Icon>
-    </a>
+  <div class:list={[
+    "flex flex-col justify-between flex-1 p-6",
+    featured ? "md:p-8" : "md:p-6",
+  ]}>
+    <div>
+      <!-- Top Meta Row: Category Pill + Date + Pin -->
+      <div class="flex items-center justify-between gap-2 mb-3">
+        <div class="flex items-center gap-2.5 text-xs">
+          {category && (
+            <a
+              href={getCategoryUrl(category)}
+              class="px-2.5 py-0.5 rounded-full font-medium bg-[var(--btn-regular-bg)] text-[var(--btn-content)] hover:bg-[var(--btn-regular-bg-hover)] transition"
+            >
+              {category}
+            </a>
+          )}
+          <time datetime={published.toISOString()} class="text-50 font-medium">
+            {formatDateToYYYYMMDD(published)}
+          </time>
+          {featured && (
+            <span class="hidden sm:inline-flex items-center text-[0.7rem] font-medium text-[var(--primary)]">
+              · 最新
+            </span>
+          )}
+        </div>
 
-    <!-- 文章元数据 -->
-    <PostMetadata 
-      published={published} 
-      updated={updated} 
-      tags={tags} 
-      category={category} 
-      hideTagsForMobile={true} 
-      hideUpdateDate={true} 
-      class="mb-4"
-    ></PostMetadata>
+        {pinned && (
+          <span class="text-[var(--primary)]" title="Pinned">
+            <Icon name="mdi:pin" class="w-4 h-4" />
+          </span>
+        )}
+      </div>
 
-    <!-- 文章描述 -->
-    <div 
-      class:list={[
-        "transition text-75 leading-relaxed mb-4 pr-2", 
-        {"line-clamp-2 md:line-clamp-1": !(description || remarkPluginFrontmatter.excerpt)}
-      ]}
-    >
-      {description || remarkPluginFrontmatter.excerpt}
+      <!-- Editorial Title -->
+      <h2 class:list={[
+        "font-editorial font-bold text-90 mb-2.5 leading-snug",
+        featured ? "text-2xl md:text-[1.75rem]" : "text-xl",
+      ]}>
+        <a
+          href={url}
+          data-astro-prefetch="viewport"
+          class="group-hover:text-[var(--primary)] transition-colors inline-flex items-center gap-1.5"
+        >
+          <span>{title}</span>
+        </a>
+      </h2>
+
+      <!-- Excerpt -->
+      {excerptText && (
+        <p class:list={[
+          "text-75 text-sm md:text-[0.9375rem] leading-relaxed mb-5",
+          featured ? "line-clamp-3" : "line-clamp-2",
+        ]}>
+          {excerptText}
+        </p>
+      )}
     </div>
 
-    <!-- 字数统计和阅读时间 -->
-    <div class="flex flex-row text-black/55 dark:text-white/55 gap-5 mb-1 transition onload-animation">
-      <div class="flex flex-row items-center">
-        <div class="transition h-6 w-6 rounded-md bg-black/5 dark:bg-white/10 text-black/60 dark:text-white/60 flex items-center justify-center mr-2">
-          <Icon name="material-symbols:notes-rounded"></Icon>
-        </div>
-        <div class="text-sm">{remarkPluginFrontmatter.words} 字</div>
+    <!-- Bottom Row: Tags + Stats + Arrow -->
+    <div class="flex items-center justify-between gap-3 pt-4 border-t border-black/[0.05] dark:border-white/[0.06] text-xs text-50">
+      <div class="flex items-center gap-2 flex-wrap min-w-0">
+        {tags.slice(0, 3).map((tag) => (
+          <a
+            href={getTagUrl(tag)}
+            class="hover:text-[var(--primary)] transition truncate"
+          >
+            #{tag}
+          </a>
+        ))}
       </div>
-      <div class="flex flex-row items-center">
-        <div class="transition h-6 w-6 rounded-md bg-black/5 dark:bg-white/10 text-black/60 dark:text-white/60 flex items-center justify-center mr-2">
-          <Icon name="material-symbols:schedule-outline-rounded"></Icon>
-        </div>
-        <div class="text-sm">
-          {remarkPluginFrontmatter.minutes} min
-        </div>
+
+      <div class="flex items-center gap-3 shrink-0">
+        <span>{remarkPluginFrontmatter.words} 字</span>
+        <span class="opacity-40">·</span>
+        <span>{remarkPluginFrontmatter.minutes} min</span>
+        <a
+          href={url}
+          aria-label={`Read ${title}`}
+          data-astro-prefetch="viewport"
+          class="inline-flex items-center justify-center w-6 h-6 rounded-full text-[var(--primary)] bg-[var(--btn-regular-bg)] group-hover:translate-x-0.5 transition"
+        >
+          <Icon name="material-symbols:arrow-forward-rounded" class="text-sm" />
+        </a>
       </div>
     </div>
   </div>
 
-  <!-- 封面图片区域 -->
+  <!-- Optional Cover Image -->
   {hasCover && (
-    <a 
-      href={url} 
+    <a
+      href={url}
       aria-label={title}
       data-astro-prefetch="viewport"
       class:list={[
-        "group",
-        "max-h-[20vh] md:max-h-none mx-4 mt-4 -mb-2 md:mb-0 md:mx-0 md:mt-0",
-        "md:w-[var(--coverWidth)] relative md:absolute md:top-3 md:bottom-3 md:right-3 rounded-xl overflow-hidden active:scale-95"
+        "block overflow-hidden relative shrink-0",
+        featured ? "h-52 md:h-auto md:w-[38%]" : "h-44 w-full order-first",
       ]}
     >
-      <!-- 封面图片遮罩层 -->
-      <div class="absolute pointer-events-none z-10 w-full h-full group-hover:bg-black/30 group-active:bg-black/50 transition"></div>
-      <!-- 封面图片悬停时的箭头图标 -->
-      <div class="absolute pointer-events-none z-20 w-full h-full flex items-center justify-center">
-        <Icon 
-          name="material-symbols:chevron-right-rounded"
-          class="transition opacity-0 group-hover:opacity-100 scale-50 group-hover:scale-100 text-white text-5xl"
-        ></Icon>
-      </div>
-      <!-- 封面图片组件 -->
-      <ImageWrapper 
-        src={image} 
-        basePath={path.join("content/posts/", entryDir)} 
+      <ImageWrapper
+        src={image}
+        basePath={path.join("content/posts/", entryDir)}
         alt={`Cover image of ${title}`}
         widths={[360, 640]}
-        sizes="(max-width: 768px) 100vw, 28vw"
+        sizes={featured ? "(max-width: 768px) 100vw, 400px" : "(max-width: 768px) 100vw, 50vw"}
         class="w-full h-full"
-      ></ImageWrapper>
+      />
     </a>
   )}
-</div>
-
-<!-- 文章卡片之间的分隔线（仅在移动端显示） -->
-<div class="transition border-t-[1px] border-dashed mx-6 border-black/10 dark:border-white/[0.15] last:border-t-0 md:hidden"></div>
-
-<!-- 定义CSS变量（用于封面宽度） -->
-<style define:vars={{ coverWidth }}>
-</style>
+</article>

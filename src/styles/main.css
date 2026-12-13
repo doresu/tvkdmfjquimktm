@@ -5,6 +5,7 @@
 
 @theme {
     --font-sans: "Roboto", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", ui-sans-serif, system-ui, sans-serif;
+    --font-serif: "Songti SC", "Noto Serif SC", "Source Han Serif SC", "STSong", Georgia, Cambria, "Times New Roman", serif;
 }
 
 @utility expand-animation {
@@ -14,7 +15,11 @@
 
 @layer components {
     .card-base {
-        @apply rounded-[var(--radius-large)] overflow-hidden bg-[var(--card-bg)] border border-black/[0.04] dark:border-white/[0.06] shadow-[0_2px_12px_rgba(0,0,0,0.03)] dark:shadow-none transition;
+        @apply rounded-[var(--radius-large)] overflow-hidden bg-[var(--card-bg)] border border-black/[0.06] dark:border-white/[0.07] shadow-[0_1px_3px_rgba(0,0,0,0.02),0_4px_16px_rgba(0,0,0,0.02)] dark:shadow-none transition;
+    }
+    .font-editorial {
+        font-family: var(--font-serif);
+        letter-spacing: -0.015em;
     }
     h1, h2, h3, h4, h5, h6, p, a, span, li, ul, ol, blockquote, code, pre, table, th, td, strong {
         @apply transition;

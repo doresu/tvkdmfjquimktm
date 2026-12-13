@@ -1,28 +1,17 @@
-/* 默认导航栏样式 */
-#navbar > div {
-    background: var(--card-bg);
-    border-radius: var(--radius-large);
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+/* Moli minimal full-width sticky header */
+.moli-header {
+    backdrop-filter: blur(16px) saturate(150%);
+    -webkit-backdrop-filter: blur(16px) saturate(150%);
+    background: color-mix(in oklch, var(--page-bg) 82%, transparent);
+    border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+    transition: background-color 0.25s ease, border-color 0.25s ease;
 }
 
-/* 有 banner 时启用半透明磨砂玻璃效果 - 亮色主题 */
-body:has(#banner-wrapper) #navbar > div {
-    backdrop-filter: blur(18px) saturate(160%);
-    -webkit-backdrop-filter: blur(18px) saturate(160%);
-    background: rgba(255, 255, 255, 0.72);
-    border: 1px solid rgba(255, 255, 255, 0.65);
-    border-radius: 0.875rem;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+:root.dark .moli-header {
+    background: color-mix(in oklch, var(--page-bg) 82%, transparent);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
 }
 
-/* 有 banner 时启用半透明磨砂玻璃效果 - 暗色主题 */
-:root.dark body:has(#banner-wrapper) #navbar > div {
-    background: rgba(20, 20, 26, 0.68);
-    border-color: rgba(255, 255, 255, 0.08);
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
-}
-
-/* 主题切换时禁用过渡防止闪烁 */
-.is-theme-transitioning #navbar > div {
+.is-theme-transitioning .moli-header {
     transition: none !important;
 }

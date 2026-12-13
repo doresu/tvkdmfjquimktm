@@ -1,61 +1,33 @@
 ---
-import { profileConfig } from "../config";
+import { profileConfig, siteConfig } from "../config";
 import { url } from "../utils/url-utils";
 
 const currentYear = new Date().getFullYear();
 ---
 
-<div class="transition border-t border-black/10 dark:border-white/15 my-10 border-dashed mx-32"></div>
+<footer class="w-full mt-12 border-t border-black/[0.06] dark:border-white/[0.07]">
+    <div class="max-w-5xl mx-auto px-4 md:px-6 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-50">
+        <div class="flex items-center gap-2">
+            <span class="text-[var(--primary)]">
+                <svg aria-hidden="true" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 2.5c1.9 2.4 2.8 4.8 2.1 7.1 2.3-.7 4.7.2 7.1 2.1-2.4 1.9-4.8 2.8-7.1 2.1.7 2.3-.2 4.7-2.1 7.1-1.9-2.4-2.8-4.8-2.1-7.1-2.3.7-4.7-.2-7.1-2.1 2.4-1.9 4.8-2.8 7.1-2.1-.7-2.3.2-4.7 2.1-7.1Zm0 7.7a1.8 1.8 0 1 0 0 3.6 1.8 1.8 0 0 0 0-3.6Z"/>
+                </svg>
+            </span>
+            <span>
+                &copy; <span id="copyright-year">{currentYear}</span> {profileConfig.name} · {siteConfig.title}
+            </span>
+        </div>
 
-<div class="transition border-dashed border-[oklch(85%_0.01_var(--hue))] dark:border-white/15 rounded-2xl mb-12 flex flex-col items-center justify-center px-6">
-    <div class="transition text-50 text-sm text-center">
-        &copy; <span id="copyright-year">{currentYear}</span> {profileConfig.name}. All Rights Reserved. /
-        <a class="transition link text-[var(--primary)] font-medium" target="_blank" href={url('rss.xml')}>RSS</a> /
-        <a class="transition link text-[var(--primary)] font-medium" target="_blank" href={url('sitemap-index.xml')}>Sitemap</a>
-        <br>
-        Powered by
-        <a class="transition link text-[var(--primary)] font-medium" target="_blank" href="https://astro.build/themes/details/asterris/">Astro</a> &
-        <a class="transition link text-[var(--primary)] font-medium" target="_blank" href="https://github.com/yCENzh/Fuwari-yCENzh">Fuwari</a>
-        <br />
+        <div class="flex flex-wrap items-center justify-center gap-3">
+            <a class="hover:text-[var(--primary)] transition" target="_blank" rel="noopener noreferrer" href={url("rss.xml")}>RSS</a>
+            <span class="opacity-40">/</span>
+            <a class="hover:text-[var(--primary)] transition" target="_blank" rel="noopener noreferrer" href={url("sitemap-index.xml")}>Sitemap</a>
+            <span class="opacity-40">·</span>
+            <span>
+                Theme <a class="text-[var(--primary)] font-medium hover:underline underline-offset-4" href="https://github.com/doresu/tvkdmfjquimktm" target="_blank" rel="noopener noreferrer">Moli</a>
+                {" "}for{" "}
+                <a class="text-[var(--primary)] font-medium hover:underline underline-offset-4" href="https://astro.build" target="_blank" rel="noopener noreferrer">Astro</a>
+            </span>
+        </div>
     </div>
-</div>
-
-<style>
-  .transition {
-    transition: all 0.3s ease;
-  }
-  
-  .link {
-    text-decoration: none;
-    position: relative;
-    padding: 0 0.25rem;
-  }
-  
-  .link:hover {
-    text-decoration: underline;
-    text-decoration-color: var(--primary);
-    text-underline-offset: 0.25rem;
-  }
-
-  @media (prefers-color-scheme: dark) {
-    .text-50 {
-      color: rgba(255, 255, 255, 0.5);
-    }
-  }
-
-  @media (max-width: 768px) {
-    .mx-32 {
-      margin-left: 1.5rem;
-      margin-right: 1.5rem;
-    }
-    
-    .px-6 {
-      padding-left: 1.5rem;
-      padding-right: 1.5rem;
-    }
-    
-    .text-sm {
-      font-size: 0.8125rem;
-    }
-  }
-</style>
+</footer>
