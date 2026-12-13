@@ -1,5 +1,4 @@
 ---
-import Giscus from "../components/misc/Giscus.astro";
 import friendsData from "../config/friends.json";
 import MainGridLayout from "../layouts/MainGridLayout.astro";
 
@@ -30,12 +29,6 @@ const friends = friendsData;
             <div class="mt-8 text-center">
                 <p class="text-sm text-neutral-600 dark:text-neutral-400">The end Ciallo~</p>
             </div>
-        </div>
-    </div>
-    
-    <div class="flex w-full rounded-[var(--radius-large)] overflow-hidden relative mt-4">
-        <div class="card-base z-10 px-6 md:px-9 py-6 relative w-full">
-            <Giscus />
         </div>
     </div>
 </MainGridLayout>
