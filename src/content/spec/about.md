@@ -6,7 +6,7 @@
 
 - 本站为静态网站，托管于 Cloudflare，不主动收集或存储您的个人信息。
 - 仅使用浏览器本地存储（`localStorage`）保存深浅色模式、主题色等显示偏好。
-- 本站接入了 [Google Analytics](https://policies.google.com/privacy)、[Microsoft Clarity](https://privacy.microsoft.com/privacystatement) 与 [Umami](https://umami.is/privacy) 用于匿名访问统计，相关数据遵循各服务商的隐私政策。
+- 本站仅接入 [Umami](https://umami.is/privacy) 用于轻量级、无 Cookie 的匿名访问统计，相关数据遵循其隐私政策。
 
 ## 版权与联系
 
@@ -15,4 +15,4 @@
 
 ---
 
-*本站基于 [Astro](https://astro.build/) 与 [Fuwari](https://github.com/saicaca/fuwari) 主题构建。*
+*本站基于 [Astro](https://astro.build/) 与 [Moli（茉莉）](https://github.com/doresu/tvkdmfjquimktm) 主题构建。*
