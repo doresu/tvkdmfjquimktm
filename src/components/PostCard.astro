@@ -81,7 +81,7 @@ const excerptText = description || remarkPluginFrontmatter.excerpt || "";
         </div>
 
         {pinned && (
-          <span class="text-[var(--primary)]" title="Pinned">
+          <span class="text-[var(--primary)]" title="置顶">
             <Icon name="mdi:pin" class="w-4 h-4" />
           </span>
         )}
@@ -128,7 +128,7 @@ const excerptText = description || remarkPluginFrontmatter.excerpt || "";
       <div class="flex items-center gap-3 shrink-0">
         <span>{remarkPluginFrontmatter.words} 字</span>
         <span class="opacity-40">·</span>
-        <span>{remarkPluginFrontmatter.minutes} min</span>
+        <span>约 {remarkPluginFrontmatter.minutes} 分钟</span>
         <a
           href={url}
           aria-label={`Read ${title}`}
